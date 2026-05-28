@@ -14,9 +14,22 @@ app.use(express.json());
 app.use(logger);
 
 
-// Ruta principal
+// Página principal
 app.get('/', (req, res) => {
-  res.send('API de películas funcionando 🎬');
+  res.send(`
+    <!DOCTYPE html>
+    <html lang="es">
+    <head>
+      <meta charset="UTF-8">
+      <title>API de Películas</title>
+      <meta name="description" content="API REST de películas desplegada en Render">
+    </head>
+    <body>
+      <h1>API de Películas 🎬</h1>
+      <p>Servidor funcionando correctamente.</p>
+    </body>
+    </html>
+  `);
 });
 
 
