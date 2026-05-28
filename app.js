@@ -1,40 +1,52 @@
 const express = require('express');
+const jwt = require('jsonwebtoken');
+
 const { sequelize } = require('./modules/Pelicula');
 const { logger, validarApiKey } = require('./middlewares/auth');
 const peliculasRoutes = require('./routes/peliculas');
 
 const app = express();
+
+const SECRET_KEY = 'secreto123';
+const PORT = process.env.PORT || 3000;
+
 app.use(express.json());
 app.use(logger);
 
-// Aplicar validarApiKey a todas las rutas de películas
-app.use('/peliculas', validarApiKey, peliculasRoutes);
 
-const PORT = 3000;
-sequelize.sync().then(() => {
-    app.listen(PORT, () => console.log(`Servidor en http://localhost:${PORT}`));
+// Ruta principal
+app.get('/', (req, res) => {
+  res.send('API de películas funcionando 🎬');
 });
 
-const jwt = require('jsonwebtoken');
 
-const SECRET_KEY = "secreto123";
-
-app.use(express.json());
-
-// LOGIN
+// Login
 app.post('/login', (req, res) => {
-    const { username, password } = req.body;
+  const { username, password } = req.body;
 
-    if (username === "admin" && password === "1234") {
+  if (username === 'admin' && password === '1234') {
+    const token = jwt.sign(
+      { username },
+      SECRET_KEY,
+      { expiresIn: '1h' }
+    );
 
-        const token = jwt.sign(
-            { username },
-            SECRET_KEY,
-            { expiresIn: "1h" }
-        );
+    return res.json({ token });
+  }
 
-        return res.json({ token });
-    }
+  res.status(401).json({
+    mensaje: 'Credenciales incorrectas'
+  });
+});
 
-    res.status(401).json({ mensaje: "Credenciales incorrectas" });
+
+// Rutas de películas protegidas con API KEY
+app.use('/peliculas', validarApiKey, peliculasRoutes);
+
+
+// Levantar servidor
+sequelize.sync().then(() => {
+  app.listen(PORT, () => {
+    console.log(`Servidor corriendo en puerto ${PORT}`);
+  });
 });
